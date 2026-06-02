@@ -1,7 +1,5 @@
 package engine;// = GRID =
 
-import game.Game;
-
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;

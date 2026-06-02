@@ -1,15 +1,14 @@
 package engine;// = engine.ISU =
 
-import game.Game;
-
 import java.io.PrintStream;
 
 public class ISU {
 
 	// FIELDS
 
-	 private final Axis xAxis, yAxis;
-	 private Grid grid;
+	 protected static Axis xAxis;
+    protected static Axis yAxis;
+	 private static Grid grid;
 
 	// CONSTRUCTOR
 
@@ -33,7 +32,7 @@ public class ISU {
 
 	// == DIMENSION (cm) ==
 
-	public class Dimension {
+	public static class Dimension {
 		private double x_cm, y_cm;
 		// CONSTRUCTOR
 
@@ -113,7 +112,7 @@ public class ISU {
 
 	// == POINT ==
 
-	 public class Coord  {
+	 public static class Coord  {
 		private double x_cm;
 		private double y_cm;
 		// CONSTRUCTOR
@@ -208,6 +207,13 @@ public class ISU {
 			 double dy=yAxis.distance(y_cm,pt.y_cm);
 			 return Math.sqrt(dx*dx+dy*dy);
 		}
+		public double x(){
+			 return x_cm;
+		}
+		public double y(){
+			 return y_cm;
+		}
+
 
 	}
 
@@ -218,7 +224,7 @@ public class ISU {
 	 *          poiting at a target coordinate.
 	 * @apiNote Canonocal vectors are defined by their target Coord.
 	 */
-	 public class Vector  {
+	 public static class Vector  {
 		private double x_cm,y_cm;
 		// CONSTRUCTOR
 

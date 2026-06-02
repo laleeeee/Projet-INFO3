@@ -1,6 +1,8 @@
 package engine;// == ENTITY ==
 
 import java.io.PrintStream;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Entity {
 
@@ -8,7 +10,9 @@ public class Entity {
 
 	protected Grid grid;
 	protected ISU isu;
-	 protected final String name;
+	protected final String name;
+	protected Bounding bounding;
+	protected Set<Grid.Cell> occupied=new HashSet<>();
 
 	// FIELDS
 
@@ -19,7 +23,7 @@ public class Entity {
 
 	// FIELDS
 
-	 protected int orientation_degree; // orientation par rapport à l'axe des x
+	 public int orientation_degree; // orientation par rapport à l'axe des x
 
 	// CONSTRUCTOR
 
@@ -36,6 +40,9 @@ public class Entity {
 		this.grid=position.enclosingGrid();
 		this.isu=grid.isu;
 		 this.center=position.toISUCoordCentered();
+		 if(size!=null){
+			 setBounding();
+		 }
 		assert this.grid!=null;
 		assert this.isu!=null;
 		 assert this.center!=null;
@@ -43,20 +50,27 @@ public class Entity {
 	 public void setCoord(ISU.Coord center) {
 		assert center!=null;
 		this.center=center;
+
 		this.position=center.toGridPosition();
 		this.grid=position.enclosingGrid();
 				this.isu=grid.isu;
 		assert this.position!=null;
 		 assert this.grid!=null;
 		 assert this.isu!=null;
+		 if(size!=null)
+			 setBounding();
 	 }
 	public void setSize(Grid.Dimension dimension) {
 		assert dimension!=null;
 		this.size=dimension.toISUDimension();
+		if(center!=null)
+			setBounding();
 	}
 	public void setSize(ISU.Dimension dimension) {
 		assert dimension!=null;
 		this.size=dimension;
+		if(center!=null)
+			setBounding();
 	}
 	// GETTER
 
@@ -71,6 +85,9 @@ public class Entity {
 	public int orientation() {
 		return orientation_degree;
 	}
+	public  Bounding bounding(){
+		return bounding;
+	}
 
 	// TRANSLATION
 
@@ -78,11 +95,15 @@ public class Entity {
 		assert v!=null;
 		position.translate(v);
 		center=position.toISUCoordCentered();
+		 if(size!=null)
+			 setBounding();
 	 }
 	 public void translate(ISU.Vector v) {
 		assert v!=null;
 		center.translate(v);
 		position=center.toGridPosition();
+		 if(size!=null)
+			 setBounding();
 	 }
 	// TURN
 
@@ -92,6 +113,8 @@ public class Entity {
 	 */
 	 public void turn(int angle_degree) {
 		 orientation_degree=Math.floorMod(orientation_degree+angle_degree,360);
+		 if(size!=null &&center!=null)
+			 setBounding();
 	 }
 	// SHOW
 
@@ -120,12 +143,12 @@ public class Entity {
 	 */
 	public void moveNorth(int nStep) {
 		assert step!=null;
-		ISU.Vector v=isu.new Vector(0, -step.y()*nStep);
+		ISU.Vector v=new ISU.Vector(0, -step.y()*nStep);
 		translate(v);
 	}
 	public void moveSouth(int nStep) {
 		assert step!=null;
-		ISU.Vector v=isu.new Vector(0,step.y()*nStep);
+		ISU.Vector v=new ISU.Vector(0,step.y()*nStep);
 		translate(v);
 	}
 	/**
@@ -133,11 +156,11 @@ public class Entity {
 	 * @param length_cm
 	 */
 	public void moveEast(double length_cm) {
-		ISU.Vector v=isu.new Vector(length_cm,0);
+		ISU.Vector v=new ISU.Vector(length_cm,0);
 		translate(v);
 	}
 	 public void moveWest(double length_cm) {
-		 ISU.Vector v=isu.new Vector(-length_cm,0);
+		 ISU.Vector v=new ISU.Vector(-length_cm,0);
 		 translate(v);
 	 }
 	 public void setStep(ISU.Dimension step){
@@ -147,5 +170,59 @@ public class Entity {
 	 public void setStep(Grid.Dimension step){
 		assert step!=null;
 		this.step= step.toISUDimension();
+	 }
+	 //@Override
+	 protected void setBounding(){
+		assert center!=null;
+		assert size!=null;
+		bounding=new Bounding();
+		double radius=Math.min(size.x(),size.y())/2.0;
+		bounding.add(new Circle(center,radius));
+	 }
+	 public boolean intersects(Entity e){
+		assert e!=null;
+		assert this.bounding!=null;
+		assert e.bounding!=null;
+		return this.bounding.intersects(e.bounding);
+	 }
+	 public double distanceCenterToCenter(Entity e){
+		assert e!=null;
+		assert this.center!=null;
+		assert e.center!=null;
+		return this.center.distanceTo(e.center);
+	 }
+	 public void deploy(){
+		assert grid!=null;
+		assert bounding !=null;
+		assert position!=null;
+		int range=(int)Math.ceil(Math.max(size.x(),size.y())/grid.cmPerCell)+1;
+		for(int dx=-range;dx<=range;dx++){
+			for(int dy=-range;dy<=range;dy++) {
+				Grid.Position candidate = grid.new Position(
+						position.x() + dx,
+						position.y() + dy
+				);
+				occupy(candidate);
+			}
+
+		}
+	 }
+	 public void occupy(Grid.Position pos){
+		assert pos!=null;
+		assert bounding!=null;
+		ISU.Coord cellCenter=pos.toISUCoordCentered();
+		ISU.Dimension cellSize=new ISU.Dimension(grid.cmPerCell,grid.cmPerCell);
+		Rect cellRect=new Rect(cellCenter,cellSize,0);
+		if(bounding.intersects(cellRect)){
+			Grid.Cell cell=grid.cellAt(pos);
+			occupied.add(cell);
+			cell.add(this);
+		}
+	 }
+	 public void retract(){
+		for(Grid.Cell cell:occupied){
+			cell.remove(this);
+		}
+		occupied.clear();
 	 }
 }

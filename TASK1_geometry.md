@@ -20,9 +20,9 @@ Dans un premier temps, on considère deux _packages_
  * `package game`  : contiendra ce qui est spécifique à un jeu. 
  
 
-## `game.Game`
+## `engine.Game`
 
-* `game.Game` contient les paramètres de configuration du moteur pour un jeu particulier
+* `engine.Game` contient les paramètres de configuration du moteur pour un jeu particulier
 * Dans la phase 1 du projet on réalisera le jeu _Pac Man_
 * Dans la phase 2 du projet cela sera votre jeu
   
@@ -30,12 +30,12 @@ Dans un premier temps, on considère deux _packages_
 Répondez aux questions _avant de_ commencer à compléter le squelette de code.
 
 * __QUESTIONS__
-  - Dans quel _package_ mettre `game.Game` ?
-  - La classe `game.Game` est-elle _abstraite_ ou _concrète_ ?
+  - Dans quel _package_ mettre `engine.Game` ?
+  - La classe `engine.Game` est-elle _abstraite_ ou _concrète_ ?
   - Comment s'assurer que les dimensions en «cm» et en «nombre de cellules» sont cohérentes ?
   - Quelle contrainte (sous forme d'assertion) faut-il mettre ? Où placer les assertions ? 
 
-* Commencez à compléter `game.Game`
+* Commencez à compléter `engine.Game`
 * Demandez-vous systématiquement quelle visibilité donner à chaque champs et chaque méthode : `private` , `protected`, _package visibility_ ou `public` ? 
 * Écrivez des vérifications à l'aide d'assertions
   - `assert( width_ncell * cmPerCell == width_cm );`
@@ -44,7 +44,7 @@ Répondez aux questions _avant de_ commencer à compléter le squelette de code.
 
 ##### GAME
 ```Java
- class game.Game {
+ class engine.Game {
   // CONSTANT
    boolean torusOnXaxis = true; // vrai si l'axe X est une boucle fermée
    boolean torusOnYaxis = true; // vrai si l'axe Y est une boucle fermée
@@ -59,17 +59,17 @@ Répondez aux questions _avant de_ commencer à compléter le squelette de code.
    engine.ISU isu; // permet la création de coordonnées en unités cm
    Picture pict; // permet la création de coordonnées en unités pixel
   // CONSTRUCTORS
-   game.Game(int w_ncell, int h_ncell) {}
-   game.Game(double w_cm, double h_cm) {}
+   engine.Game(int w_ncell, int h_ncell) {}
+   engine.Game(double w_cm, double h_cm) {}
   // GETTER
-   game.Game game;
-   game.Game game() { return null; }
+   engine.Game game;
+   engine.Game game() { return null; }
   // SHOW
    void show(PrintStream ps) {}
 }
 ```
 
-## `game.Main`
+## `engine.Main`
 
 * contient la fonction `main` qui lance le jeu _Pac Man_.
 
@@ -78,13 +78,13 @@ Répondez aux questions _avant de_ commencer à compléter le squelette de code.
 * Répondez aux questions puis commencez à compléter le squelette de code.
 
 * __QUESTIONS__
-  * Dans quel _package_ mettre `game.Main` ?
-  * La classe `game.Main` est-elle _abstraite_ ou _concrète_ ?
-* Commencez à compléter `game.Main` pour qu'elle crée un jeu, instance de la classe `game.Game`.
+  * Dans quel _package_ mettre `engine.Main` ?
+  * La classe `engine.Main` est-elle _abstraite_ ou _concrète_ ?
+* Commencez à compléter `engine.Main` pour qu'elle crée un jeu, instance de la classe `engine.Game`.
 
 ##### MAIN
 ```Java
- class game.Main {
+ class engine.Main {
    void main(String args[]) {}
 }
 ```
@@ -160,7 +160,7 @@ _Selon le jeu_
 
 * Une entité peut occuper toute la cellule : `engine.Entity.size` == `Cell.size`
 * Plusieurs entités peuvent se partager une cellule sans se toucher si : `Entitty.size` <<  `Cell.size` 
-* Une entité `Boss` peut occuper plusieurs cellules : `Boss.size` >> `Cell.size`
+* Une entité `engine.Boss` peut occuper plusieurs cellules : `engine.Boss.size` >> `Cell.size`
 
 Dans tous les cas, l'entité doit pouvoir indiquer :
   * quelles sont les cellules qu'elle occupe,
@@ -205,39 +205,41 @@ _x_ et leur composante _y_.
 #### GRID
 
 ```Java
- import game.Game;
 
-class engine.Grid {
-  // FIELDS
-  engine.ISU isu;
-  engine.Axis xAxis, yAxis;
-  int width_ncell, height_ncell;
-  Cell[][] grid;
 
-  // CONSTRUCTOR
-  engine.Grid(Game game) {
-  }
+class engine.
 
-  // INIT
-  void init() {
-  }
+Grid {
+    // FIELDS
+    engine.ISU isu;
+    engine.Axis xAxis, yAxis;
+    int width_ncell, height_ncell;
+    Cell[][] grid;
 
-  // GETTER
-  int width() {
-    return 0;
-  }
+    // CONSTRUCTOR
+    engine.Grid(Game game) {
+    }
 
-  int height() {
-    return 0;
-  }
+    // INIT
+    void init () {
+    }
 
-  engine.Grid.Cell cellAt(engine.Grid.Position p) {
-    return null;
-  }
+    // GETTER
+    int width () {
+        return 0;
+    }
 
-  // SHOW
-  void show(PrintStream ps) {
-  }
+    int height () {
+        return 0;
+    }
+
+    engine.Grid.Cell cellAt (engine.Grid.Position p){
+        return null;
+    }
+
+    // SHOW
+    void show (PrintStream ps){
+    }
 ```
 ##### DIMENSION (nb cell)
 ```Java
@@ -324,9 +326,9 @@ Nous aurons besoin d'une correspondance entre les coordonnées (en cm) dans la c
 * À partir de la position de la cellule, on peut obtenir
   * la coordonnée (en cm) du coin en haut à gauche de la cellule
   * la coordonnée (en cm) du centre de la cellule
-  * le facteur d'échelle  `game.Game.cmPerCell` est la dimension d'une cellule en cm.
+  * le facteur d'échelle  `engine.Game.cmPerCell` est la dimension d'une cellule en cm.
 
-* Le facteur d'échelle `game.Game.cmPerCell` permet de définir des convertions 
+* Le facteur d'échelle `engine.Game.cmPerCell` permet de définir des convertions 
   * entre `engine.Grid.Position` et `engine.ISU.Coord`
   * entre `engine.Grid.Dimension` et `engine.ISU.Dimension`
 
@@ -369,21 +371,23 @@ Afin de coller avec les conventions du graphique et de la grille, on décide que
 #### engine.ISU
 
 ```Java
- import game.Game;
 
-class engine.ISU {
-  // FIELDS
-  engine.Axis xAxis, yAxis;
-  engine.ISU isu;
-  engine.Grid grid;
 
-  // CONSTRUCTOR
-  engine.ISU(Game game) {
-  }
+class engine.
 
-  // SETTER
-  void set(engine.Grid grid) {
-  }
+ISU {
+    // FIELDS
+    engine.Axis xAxis, yAxis;
+    engine.ISU isu;
+    engine.Grid grid;
+
+    // CONSTRUCTOR
+    engine.ISU(Game game) {
+    }
+
+    // SETTER
+    void set (engine.Grid grid){
+    }
 ```
 ##### DIMENSION (cm)
 ```Java

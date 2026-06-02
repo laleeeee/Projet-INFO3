@@ -1,6 +1,4 @@
-package game;// == GAME ==
-import engine.Grid;
-import engine.ISU;
+package engine;// == GAME ==
 import java.io.PrintStream;
 //import engine.Picture;
  public class Game {
@@ -66,7 +64,7 @@ import java.io.PrintStream;
        // SHOW
 
    public void show(PrintStream ps) {
-      ps.printf("game.Game: %d x %d cells | %.2f x %.2f cm | cmPerCell=%.2f%n",width_ncell,height_ncell,width_cm,height_cm,cmPerCell) ;
+      ps.printf("engine.Game: %d x %d cells | %.2f x %.2f cm | cmPerCell=%.2f%n",width_ncell,height_ncell,width_cm,height_cm,cmPerCell) ;
       grid.show(ps);
    }
 }

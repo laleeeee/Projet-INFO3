@@ -1,6 +1,4 @@
-package game;// == MAIN ==
-
-import engine.Entity;
+package engine;// == MAIN ==
 
 public class Main {
 
